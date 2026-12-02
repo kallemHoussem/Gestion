@@ -1,0 +1,15 @@
+begin;
+select plan(4);
+insert into auth.users(id,email) values ('e1000000-0000-4000-8000-000000000001','analytics-user@test.invalid'),('e1000000-0000-4000-8000-000000000002','analytics-admin@test.invalid');
+insert into public.user_roles(user_id,role_code,status) values('e1000000-0000-4000-8000-000000000002','super_admin','active');
+insert into public.notifications(user_id,event_type,title,body,href) values('e1000000-0000-4000-8000-000000000001','order_placed','Order placed','Your order is confirmed','/en/orders/00000000-0000-4000-8000-000000000001');
+select is((select count(*)::int from public.notification_email_outbox where recipient_email='analytics-user@test.invalid'),1,'notification trigger enqueues one email');
+select set_config('request.jwt.claims','{"sub":"e1000000-0000-4000-8000-000000000001","role":"authenticated"}',true);set local role authenticated;
+select is((select count(*)::int from public.admin_marketplace_metrics),0,'non-admin cannot see analytics view');
+select throws_ok($$select count(*) from public.notification_email_outbox$$,'42501',null,'authenticated users cannot read private email outbox');
+reset role;
+select set_config('request.jwt.claims','{"sub":"e1000000-0000-4000-8000-000000000002","role":"authenticated"}',true);set local role authenticated;
+select is((select count(*)::int from public.admin_marketplace_metrics),1,'active super admin can see analytics');
+create temp table _analytics_test_results as select * from finish();
+select json_agg(r) from _analytics_test_results r;
+rollback;

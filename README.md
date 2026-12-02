@@ -22,9 +22,9 @@ For local database development, install Docker Desktop, then run `npx supabase s
 ## Supabase project
 - Dedicated dev project: `jibli-marketplace-dev` (Frankfurt, `eu-central-1`).
 - Project ref: `wcnkndoqgszngdhavuxf`.
-- The three foundation, geography and marketplace catalog migrations have been applied and verified.
+- Four migrations (foundation, geography, catalogue and security hardening) have been applied and verified.
 - Seed data includes Tunisian dinar (TND), Tunisia and five marketplace categories.
-- pgTAP catalogue/RLS test suite: 10/10 passed against the hosted dev database.
+- Hosted pgTAP suites: catalogue/RLS 10/10 and security hardening 17/17 passed.
 - The local `.env.local` uses only the project's public publishable key; no service-role or secret key is stored in the frontend environment.
 
 ## Supabase design
@@ -34,12 +34,13 @@ For local database development, install Docker Desktop, then run `npx supabase s
 - stores, categories, products: partner catalogue and public product discovery.
 - Storage bucket marketplace-product-images: public product image reads; partner writes are constrained to their own approved store folder.
 - Every exposed table uses RLS and least-privilege grants. User-editable user_metadata is never used for authorization.
+- SECURITY DEFINER role-check helpers live in a non-exposed `private` schema; public role RPCs use SECURITY INVOKER with narrow grants, RLS policies and audit triggers.
 - The first super_admin must be granted only through a direct owner-controlled SQL operation after signup has been verified.
 
 ## Important safety rules
 - Never point this repository at the Delivery production Supabase project (`ievujuluvcxejsuweflg`).
 - Never expose a service-role/secret key in browser code or a NEXT_PUBLIC_* variable.
-- Do not deploy to production until the security warnings are reviewed and Preview end-to-end checks are complete.
+- Do not deploy to production until performance-policy findings are reviewed and Preview end-to-end checks are complete.
 - The landing-page sample catalogue is clearly marked as demo content until real products exist in the Marketplace database.
 
 ## Current implementation
@@ -56,8 +57,9 @@ For local database development, install Docker Desktop, then run `npx supabase s
 - npm run build: passed.
 - HTTP smoke: /, /ar, /fr, /en, /ar/login and /fr/login returned 200.
 - Supabase REST checks for categories and the published catalogue returned HTTP 200.
-- Supabase pgTAP catalogue/RLS tests: 10 passed.
-- Supabase advisors currently report warnings for exposed SECURITY DEFINER helper/RPC functions and multiple permissive RLS policies; review before production.
+- Supabase pgTAP catalogue/RLS tests: 10/10 passed; security hardening tests: 17/17 passed.
+- Supabase security advisor: 0 findings (check complete).
+- Supabase performance advisor: 10 multiple-permissive-policy findings and one informational unindexed FK; review/optimize before production.
 
 ## Continuous integration
 GitHub Actions runs tests, TypeScript, ESLint and the production build for pushes and pull requests to main.

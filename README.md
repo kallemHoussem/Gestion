@@ -22,7 +22,7 @@ For local database development, install Docker Desktop, then run `npx supabase s
 ## Supabase project
 - Dedicated dev project: `jibli-marketplace-dev` (Frankfurt, `eu-central-1`).
 - Project ref: `wcnkndoqgszngdhavuxf`.
-- Twelve migrations are applied and the local migration filenames match hosted migration history.
+- Fourteen migrations are applied and the local migration filenames match hosted migration history.
 - Seed data includes Tunisian dinar (TND), Tunisia and five marketplace categories.
 - Hosted pgTAP suites: catalogue/RLS 10/10, security hardening 17/17, RLS overlap 4/4, partner management 13/13, cart/checkout 18/18, add-to-cart 7/7 and order fulfillment 18/18.
 - The local `.env.local` uses only the project's public publishable key; no service-role or secret key is stored in the frontend environment.
@@ -32,7 +32,7 @@ For local database development, install Docker Desktop, then run `npx supabase s
 - `audit_logs`: append-only audit trail.
 - `currencies`, `countries`, `cities`: multilingual geography and currency references.
 - `stores`, `categories`, `products`: partner catalogue and public product discovery.
-- `cart_items`, `orders`, `order_items`, `order_status_history`: customer cart, immutable order snapshots and status history.
+- `cart_items`, `orders`, `order_items`, `order_status_history`, `notifications`: customer cart, immutable order snapshots, status history and per-user in-app notifications.
 - Storage bucket `marketplace-product-images`: public product image reads; partner writes are constrained to their own approved store folder.
 - Every exposed application table uses RLS and least-privilege grants. User-editable user_metadata is never used for authorization.
 - SECURITY DEFINER role-check and workflow helpers live in a non-exposed `private` schema; public RPCs use SECURITY INVOKER with narrow grants, RLS policies and audit records.
@@ -67,7 +67,9 @@ For local database development, install Docker Desktop, then run `npx supabase s
 - Customer order list and detail at `/[locale]/orders` with order history.
 - Partner order management: accept/cancel, prepare and mark ready for driver pickup.
 - Driver workspace at `/[locale]/driver`: view assigned deliveries, start delivery and confirm delivery/cash collection.
-- Remaining: notifications, online payment provider integration, operational analytics and production acceptance.
+- Notifications inbox at `/[locale]/notifications`: per-user order placed/status/assignment events and role request/approval events; unread count in authenticated navigation and mark-as-read action.
+- Notification inserts are trigger-only, with RLS restricting reads and read-state updates to the owner.
+- Remaining: email/push notification delivery, online payment provider integration, operational analytics and production acceptance.
 
 ## Verification
 - Local unit tests: 28 passed.
@@ -75,6 +77,7 @@ For local database development, install Docker Desktop, then run `npx supabase s
 - `npm run lint`: passed.
 - `npm run build`: passed (Next.js 16.4.6).
 - Production-preview smoke: marketplace homepage returned HTTP 200; protected cart, orders, partner, driver and admin pages correctly redirect unauthenticated users to sign-in.
+- Notification event verification: expected recipient counts matched for customer, partner, driver, admin and role applicant; table RLS and five event triggers verified.
 - Supabase Security Advisor: zero findings.
 - Supabase Performance Advisor: no RLS overlap or unindexed-FK findings. Fourteen unused-index notices are informational on this low-traffic development database.
 

@@ -6,7 +6,7 @@
 - [x] Supabase browser/server clients and email/password authentication.
 - [x] Marketplace catalogue, category filters, search, product images and localized store/product content.
 - [x] Dedicated Supabase dev project in Frankfurt, separate from the legacy Delivery production project.
-- [x] Twelve hosted migrations aligned with the local migration history.
+- [x] Fourteen hosted migrations aligned with the local migration history.
 - [x] Marketplace roles, profiles, audit logs, currencies, geography, stores, categories, products, cart and order tables.
 - [x] RLS enabled on public application tables, with private SECURITY DEFINER helpers and narrow SECURITY INVOKER RPCs.
 - [x] Partner workspace: partner application, store registration/editing, delivery fee, product creation/editing, stock, category/currency selection and product image management.
@@ -17,6 +17,8 @@
 - [x] Partner order workflow: pending -> confirmed -> preparing -> ready for pickup, with controlled cancellation.
 - [x] Driver application and assigned-order workspace. Drivers can start delivery and confirm delivery; COD is marked paid on delivery.
 - [x] Driver visibility limited to assigned orders; status transitions enforced by database RPC and audit history.
+- [x] In-app notifications for order creation, order status changes, driver assignments, role requests and role approvals.
+- [x] Notification inbox with unread count, localized navigation and mark-as-read; RLS prevents cross-user reads/writes.
 - [x] RLS overlap optimization and indexed foreign keys; no multiple-permissive-policy advisor findings.
 - [x] Local GitHub Actions CI workflow.
 
@@ -27,11 +29,12 @@
 - npm run build: passed (Next.js 16.4.6).
 - Production-preview smoke checks: marketplace homepage returned HTTP 200; cart, orders, partner, driver and admin pages correctly redirect unauthenticated users to sign-in.
 - Hosted pgTAP suites: catalogue/RLS 10/10; security hardening 17/17; RLS overlap 4/4; partner management 13/13; cart/checkout 18/18; add-to-cart 7/7; order fulfillment 18/18.
+- Notification event verification: expected recipient counts matched for customer, partner, driver, admin and role applicant; table RLS and five event triggers verified.
 - Supabase Security Advisor: zero findings.
 - Supabase Performance Advisor: no policy-overlap or unindexed-FK findings. Fourteen unused-index notices remain informational on a low-traffic development database.
 
 ## Remaining before production
-- [ ] Notification inbox and email/push delivery for order and moderation events.
+- [ ] Email/push delivery for order and moderation events (in-app inbox is complete).
 - [ ] Payment provider integration, payment webhooks and reconciliation (COD is the only active payment method).
 - [ ] Delivery operations enhancements: driver availability, assignment history, proof of delivery and optional live location.
 - [ ] Reports and operational analytics.

@@ -1,6 +1,7 @@
-﻿import type { NextConfig } from "next";
+import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  reactStrictMode: true
+  reactStrictMode: true,
+  turbopack: { root: process.cwd() }
 };
 export default nextConfig;

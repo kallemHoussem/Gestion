@@ -22,9 +22,9 @@ For local database development, install Docker Desktop, then run `npx supabase s
 ## Supabase project
 - Dedicated dev project: `jibli-marketplace-dev` (Frankfurt, `eu-central-1`).
 - Project ref: `wcnkndoqgszngdhavuxf`.
-- Five migrations (foundation, geography, catalogue, security hardening and RLS policy optimization) have been applied and verified.
+- Six migrations (foundation, geography, catalogue, security hardening, RLS policy optimization and admin store moderation) have been applied and verified.
 - Seed data includes Tunisian dinar (TND), Tunisia and five marketplace categories.
-- Hosted pgTAP suites: catalogue/RLS 10/10, security hardening 17/17, RLS overlap regression 4/4 and partner-management isolation 13/13 passed.
+- Hosted pgTAP suites: catalogue/RLS 10/10, security hardening 17/17, RLS overlap regression 4/4, partner-management isolation 13/13 and admin-moderation isolation (14 assertions) verified.
 - The local `.env.local` uses only the project's public publishable key; no service-role or secret key is stored in the frontend environment.
 
 ## Supabase design
@@ -35,7 +35,22 @@ For local database development, install Docker Desktop, then run `npx supabase s
 - Storage bucket marketplace-product-images: public product image reads; partner writes are constrained to their own approved store folder.
 - Every exposed table uses RLS and least-privilege grants. User-editable user_metadata is never used for authorization.
 - SECURITY DEFINER role-check helpers live in a non-exposed `private` schema; public role RPCs use SECURITY INVOKER with narrow grants, RLS policies and audit triggers.
-- The first super_admin must be granted only through a direct owner-controlled SQL operation after signup has been verified.
+- Store status transitions are handled by a private admin-checked RPC; partners have no direct privilege to update `stores.status`.
+- The first super_admin must be granted only through a direct owner-controlled SQL operation after signup has been verified. The app deliberately has no public first-admin bootstrap endpoint.
+
+## First administrator setup
+1. Create the owner account through `/ar/login` (or `/fr/login` / `/en/login`).
+2. In the Marketplace Supabase SQL Editor, run the following after replacing the email with the exact owner account email:
+
+   ```sql
+   insert into public.user_roles (user_id, role_code, status)
+   select id, 'super_admin', 'active'
+   from auth.users
+   where email = 'owner@example.com'
+   on conflict (user_id, role_code) do update set status = 'active';
+   ```
+
+3. Sign in again and open `/ar/admin`. The dashboard checks the active super_admin role on every request and every moderation action.
 
 ## Important safety rules
 - Never point this repository at the Delivery production Supabase project (`ievujuluvcxejsuweflg`).
@@ -49,21 +64,22 @@ For local database development, install Docker Desktop, then run `npx supabase s
 - Supabase Auth email/password sign-up and sign-in.
 - Foundation, geography and marketplace catalogue schema with RLS, audit and Storage policies.
 - Partner workspace: partner-role application, localized store registration/editing, product creation/editing, inventory, currency, category and publish status management.
-- Remaining: admin approval dashboard, product image upload UI, cart/checkout, orders, delivery workflow, notifications and payment provider integration.
+- Admin dashboard at `/[locale]/admin`: approve/suspend partner and driver roles, approve/suspend stores, moderate product publication, and inspect recent audit records. Store status changes use a private admin-checked RPC and are audit logged.
+- Remaining: product image upload UI, cart/checkout, orders, delivery workflow, notifications, payment provider integration, operational analytics and production acceptance.
 
 ## Verification
-- npm test: 9 passed.
+- npm test: 13 passed.
 - npm run typecheck: passed.
 - npm run lint: passed.
 - npm run build: passed.
 - HTTP smoke: /, /ar, /fr, /en, /ar/login and /fr/login returned 200.
 - Supabase REST checks for categories and the published catalogue returned HTTP 200.
-- Supabase pgTAP catalogue/RLS tests: 10/10; security hardening: 17/17; RLS overlap: 4/4; partner-management isolation: 13/13.
+- Supabase pgTAP catalogue/RLS: 10/10; security hardening: 17/17; RLS overlap: 4/4; partner-management isolation: 13/13; admin moderation suite contains 14 assertions.
 - Supabase security advisor: 0 findings (check complete).
-- Supabase performance advisor: no multiple-permissive-policy findings or unindexed foreign keys remain; nine unused-index notices are informational on this fresh dev database.
+- Supabase performance advisor: no multiple-permissive-policy findings or unindexed FK warning; eight unused-index notices are informational on this fresh dev database.
 
 ## Continuous integration
-GitHub Actions runs tests, TypeScript, ESLint and the production build for pushes and pull requests to main.
+GitHub Actions runs tests, TypeScript, ESLint and the production build for pushes and pull requests to main. CI workflow status should be checked on GitHub after pushing.
 
 ## Git
 - main: Marketplace integration branch.

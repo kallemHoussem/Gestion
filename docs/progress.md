@@ -13,7 +13,7 @@
 - [x] Marketplace stores/categories/products schema, RLS policies, audit triggers and product-image Storage policies.
 - [x] Dedicated Supabase dev project created: jibli-marketplace-dev (Frankfurt, eu-central-1), separate from Delivery production.
 - [x] All three migrations applied to the dedicated Marketplace dev database.
-- [x] Verified 9 public tables with RLS enabled and seed rows for 5 categories, TND and Tunisia.
+- [x] Verified 10 public tables with RLS enabled and seed rows for 5 categories, TND and Tunisia.
 - [x] Supabase REST reads for categories and the catalogue return HTTP 200.
 - [x] Catalogue/RLS pgTAP suite passes 10/10 after correcting the customer-update assertion to test the zero-row RLS outcome.
 - [x] Local .env.local configured with the Marketplace URL and public publishable key only.

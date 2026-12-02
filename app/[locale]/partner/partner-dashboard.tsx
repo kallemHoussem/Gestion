@@ -5,12 +5,13 @@ import { ArrowLeft, Clock3, PackagePlus, Store as StoreIcon } from "lucide-react
 import { requestPartnerAction, createStoreAction, updateStoreAction, saveProductAction, type PartnerActionState } from "./actions";
 import type { Locale } from "@/lib/marketplace";
 import { formatMoney } from "@/lib/marketplace";
+import { ProductImageManager } from "./product-image-manager";
 
 type I18n = { ar?: string; fr?: string; en?: string };
 type StoreData = { id:string; slug:string; status:string; name_i18n:I18n; description_i18n:I18n };
 type Category = { id:string; slug:string; name_i18n:I18n };
 type Currency = { code:string; symbol:string };
-type Product = { id:string; slug:string; name_i18n:I18n; description_i18n:I18n; price:number; currency_code:string; inventory_qty:number; status:string; category_id:string|null };
+type Product = { id:string; slug:string; name_i18n:I18n; description_i18n:I18n; price:number; currency_code:string; inventory_qty:number; status:string; category_id:string|null; image_paths:string[] };
 
 const words = {
   ar: {
@@ -26,7 +27,7 @@ const words = {
   en: {
     title:"Partner workspace", subtitle:"Manage your Jibli store and products", request:"Apply to become a partner", requestHint:"Send your request for review. Once approved, you can register your store.", pendingRole:"Partner application under review", suspended:"Partner access is suspended. Please contact the platform team.",
     store:"Store details", storeHint:"Describe your store in all three languages. It will be reviewed before activation.", name:"Store name", desc:"Store description", saveStore:"Submit store for review", saveStoreUpdate:"Save changes", storePending:"Store awaiting approval", storeSuspended:"Store suspended", storeActive:"Store active",
-    products:"Store products", addProduct:"Add a product", editProduct:"Edit product", productName:"Product name", productDesc:"Product description", category:"Category", price:"Price", currency:"Currency", stock:"Inventory", status:"Status", draft:"Draft", published:"Published", archived:"Archived", save:"Save product", empty:"No products added yet.", arabic:"Arabic", french:"French", english:"English", signIn:"Sign in", error:"Something went wrong. Check the fields and try again.", noCategories:"No active categories are available.", back:"Back to marketplace"
+    products:"Store products", addProduct:"Add a product", editProduct:"Edit product", productName:"Product name", productDesc:"Product description", category:"Category", price:"Price", currency:"Currency", stock:"Inventory", status:"Status", draft:"Draft", published:"Published", archived:"Archived", save:"Save product", empty:"No products added yet.", arabic:"Arabic", french:"French", english:"English", signIn:"Sign in", error:"Something went wrong. Check the fields and try again.", noCategories:"No active categories are available.", saveFirst:"Save the product before adding images.", back:"Back to marketplace"
   }
 } as const;
 
@@ -73,9 +74,9 @@ export function PartnerDashboard({locale,roleStatus,store,categories,currencies,
       <StoreForm locale={locale} store={store}/>
       {store.status!=="active" ? <div className="partner-status"><Clock3/><p>{store.status==="suspended"?t.storeSuspended:t.storePending}</p></div> : <>
         <div className="partner-products-heading"><div><h2>{t.products}</h2><p>{products.length} {locale==="ar"?"منتج":locale==="fr"?"produits":"products"}</p></div><span><PackagePlus/></span></div>
-        {categories.length===0 ? <p>{t.noCategories}</p> : <ProductForm locale={locale} categories={categories} currencies={currencies} />}
+        {categories.length===0 ? <p>{t.noCategories}</p> : <ProductForm locale={locale} storeId={store.id} categories={categories} currencies={currencies} />}
         <div className="partner-product-list">
-          {products.length===0 ? <p className="partner-empty">{t.empty}</p> : products.map(product=><ProductCard key={product.id} locale={locale} product={product} categories={categories} currencies={currencies}/>)}
+          {products.length===0 ? <p className="partner-empty">{t.empty}</p> : products.map(product=><ProductCard key={product.id} locale={locale} storeId={store.id} product={product} categories={categories} currencies={currencies}/>)}
         </div>
       </>}
     </section>}
@@ -96,12 +97,13 @@ function StoreForm({locale,store}:{locale:Locale;store?:StoreData}) {
   </form>;
 }
 
-function ProductForm({locale,categories,currencies,product}:{locale:Locale;categories:Category[];currencies:Currency[];product?:Product}) {
+function ProductForm({locale,storeId,categories,currencies,product}:{locale:Locale;storeId:string;categories:Category[];currencies:Currency[];product?:Product}) {
   const t=words[locale], [state,action,pending]=useActionState(saveProductAction,{});
   return <form action={action} className="partner-form product-form">
     <input type="hidden" name="locale" value={locale}/>
     {product && <input type="hidden" name="productId" value={product.id}/>}
     <h3>{product?t.editProduct:t.addProduct}</h3>
+    {product ? <ProductImageManager locale={locale} storeId={storeId} productId={product.id} initialPaths={product.image_paths||[]}/> : <p className="partner-image-save-note">{locale==="ar"?"\u0627\u062D\u0641\u0638 \u0627\u0644\u0645\u0646\u062A\u062C \u0642\u0628\u0644 \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0635\u0648\u0631.":locale==="fr"?"Enregistrez le produit pour activer les images.":"Save the product before adding images."}</p>}
     <LocalizedFields locale={locale} kind="name" initial={product?.name_i18n}/>
     <LocalizedFields locale={locale} kind="description" initial={product?.description_i18n}/>
     <div className="partner-form-grid">
@@ -115,10 +117,10 @@ function ProductForm({locale,categories,currencies,product}:{locale:Locale;categ
   </form>;
 }
 
-function ProductCard({locale,product,categories,currencies}:{locale:Locale;product:Product;categories:Category[];currencies:Currency[]}) {
+function ProductCard({locale,storeId,product,categories,currencies}:{locale:Locale;storeId:string;product:Product;categories:Category[];currencies:Currency[]}) {
   const t=words[locale];
   return <article className="partner-product-card">
     <div className="partner-product-card-head"><div><h3>{product.name_i18n[locale]||product.name_i18n.en}</h3><span>{formatMoney(product.price,product.currency_code,locale)} · {product.inventory_qty} {t.stock.toLowerCase()}</span></div><span className={"partner-status-pill status-"+product.status}>{t[product.status as "draft"|"published"|"archived"]}</span></div>
-    <ProductForm locale={locale} product={product} categories={categories} currencies={currencies}/>
+    <ProductForm locale={locale} storeId={storeId} product={product} categories={categories} currencies={currencies}/>
   </article>;
 }

@@ -78,3 +78,21 @@
 .admin-empty{padding:22px;background:#f8f8f2;border-radius:8px;color:#818b82;font-size:12px;text-align:center}
 @media(max-width:850px){.admin-shell{padding:0 4%}.admin-row{grid-template-columns:minmax(130px,1fr) auto}.admin-actions{grid-column:1/-1;justify-content:flex-start}.admin-feedback{text-align:start}.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.admin-panel{padding:19px}.admin-row{grid-template-columns:1fr auto;gap:9px}.admin-row .partner-status-pill{justify-self:end}.admin-actions{gap:5px}.admin-actions .button{padding:8px 9px;font-size:9px}.admin-stats article{padding:14px}.admin-stats strong{font-size:24px}}
+
+.partner-images{display:grid;gap:13px;border:1px solid var(--line);border-radius:9px;padding:15px;background:#fafaf5}
+.partner-images-heading{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.partner-images-heading h4{font-size:12px;margin:0 0 5px;color:var(--ink)}
+.partner-images-heading p{font-size:10px;color:#859087;margin:0;line-height:1.6}
+.partner-image-upload{position:relative;overflow:hidden;white-space:nowrap}
+.partner-image-upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.partner-image-upload.is-disabled{opacity:.55;pointer-events:none}
+.partner-image-save-note{font-size:10px;color:#8a958b;margin:0}
+.partner-image-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.partner-image-thumb{position:relative;aspect-ratio:1.25;overflow:hidden;border-radius:7px;background:#edf0e8;border:1px solid var(--line)}
+.partner-image-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.partner-image-thumb button{position:absolute;top:6px;inset-inline-end:6px;width:27px;height:27px;border:0;border-radius:50%;background:#fffefaed;color:#9b4b40;display:grid;place-items:center}
+.partner-image-thumb button:disabled{opacity:.5}
+.spin{animation:partner-spin 1s linear infinite}
+@keyframes partner-spin{to{transform:rotate(360deg)}}
+@media(max-width:600px){.partner-images-heading{align-items:flex-start;flex-direction:column}.partner-image-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.product-real-image{width:100%;height:100%;object-fit:cover;display:block}

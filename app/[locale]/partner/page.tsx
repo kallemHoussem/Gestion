@@ -21,7 +21,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
   let currencies: {code:string;symbol:string}[] = [];
   let products: {
     id:string;slug:string;name_i18n:Record<string,string>;description_i18n:Record<string,string>;
-    price:number;currency_code:string;inventory_qty:number;status:string;category_id:string|null;
+    price:number;currency_code:string;inventory_qty:number;status:string;category_id:string|null;image_paths:string[];
   }[] = [];
 
   if (roleStatus === "active") {
@@ -33,7 +33,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
       const [categoryResult,currencyResult,productResult] = await Promise.all([
         supabase.from("categories").select("id,slug,name_i18n").eq("is_active",true).order("sort_order"),
         supabase.from("currencies").select("code,symbol").eq("is_active",true).order("code"),
-        supabase.from("products").select("id,slug,name_i18n,description_i18n,price,currency_code,inventory_qty,status,category_id")
+        supabase.from("products").select("id,slug,name_i18n,description_i18n,price,currency_code,inventory_qty,status,category_id,image_paths")
           .eq("store_id",store.id).order("created_at",{ascending:false}).limit(50)
       ]);
       categories = categoryResult.data ?? [];

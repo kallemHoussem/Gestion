@@ -20,18 +20,18 @@ select set_config('request.jwt.claims','{"sub":"b1000000-0000-4000-8000-00000000
 set local role authenticated;
 select is((select count(*)::int from public.user_roles where user_id='b1000000-0000-4000-8000-000000000002'),0,'partner cannot inspect another account roles');
 select throws_ok($$select public.admin_set_role_status('b1000000-0000-4000-8000-000000000003','driver','active')$$,'42501',null,'partner cannot approve a driver role');
-select throws_ok($$select private.admin_set_store_status('b2000000-0000-4000-8000-000000000001','active')$$,'42501',null,'partner cannot call the private store moderation function');
+select throws_ok($$select public.admin_set_store_status('b2000000-0000-4000-8000-000000000001','active')$$,'42501',null,'partner cannot call the admin store moderation RPC');
 select throws_ok($$update public.stores set status='active' where id='b2000000-0000-4000-8000-000000000001'$$,'42501',null,'partner has no direct store status update privilege');
 reset role;
 
 select set_config('request.jwt.claims','{"sub":"b1000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 set local role authenticated;
-select ok(has_function_privilege('authenticated','private.admin_set_store_status(uuid,text)','EXECUTE'),'authenticated can invoke the admin-gated store status RPC');
-select ok(not has_function_privilege('anon','private.admin_set_store_status(uuid,text)','EXECUTE'),'anonymous users cannot invoke the store status RPC');
+select ok(has_function_privilege('authenticated','public.admin_set_store_status(uuid,text)','EXECUTE'),'authenticated can invoke the admin-gated store status RPC');
+select ok(not has_function_privilege('anon','public.admin_set_store_status(uuid,text)','EXECUTE'),'anonymous users cannot invoke the store status RPC');
 select is((select count(*)::int from public.user_roles where user_id='b1000000-0000-4000-8000-000000000003' and status='pending'),1,'admin can inspect pending driver applications');
 select lives_ok($$select public.admin_set_role_status('b1000000-0000-4000-8000-000000000003','driver','active')$$,'admin can approve a driver role');
 select is((select status from public.user_roles where user_id='b1000000-0000-4000-8000-000000000003' and role_code='driver'),'active','driver role approval is persisted');
-select lives_ok($$select private.admin_set_store_status('b2000000-0000-4000-8000-000000000001','active')$$,'admin can approve a pending store');
+select lives_ok($$select public.admin_set_store_status('b2000000-0000-4000-8000-000000000001','active')$$,'admin can approve a pending store');
 select is((select status from public.stores where id='b2000000-0000-4000-8000-000000000001'),'active','store approval is persisted');
 select lives_ok($$update public.products set status='published' where slug='admin-guard-product'$$,'admin can publish a product');
 select is((select status from public.products where slug='admin-guard-product'),'published','product moderation is persisted');

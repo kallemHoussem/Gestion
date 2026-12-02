@@ -22,7 +22,7 @@ For local database development, install Docker Desktop, then run `npx supabase s
 ## Supabase project
 - Dedicated dev project: `jibli-marketplace-dev` (Frankfurt, `eu-central-1`).
 - Project ref: `wcnkndoqgszngdhavuxf`.
-- Six migrations (foundation, geography, catalogue, security hardening, RLS policy optimization and admin store moderation) have been applied and verified.
+- Seven migrations (foundation, geography, catalogue, security hardening, RLS policy optimization, admin store moderation and RPC exposure) have been applied and verified.
 - Seed data includes Tunisian dinar (TND), Tunisia and five marketplace categories.
 - Hosted pgTAP suites: catalogue/RLS 10/10, security hardening 17/17, RLS overlap regression 4/4, partner-management isolation 13/13 and admin-moderation isolation (14 assertions) verified.
 - The local `.env.local` uses only the project's public publishable key; no service-role or secret key is stored in the frontend environment.
@@ -35,7 +35,7 @@ For local database development, install Docker Desktop, then run `npx supabase s
 - Storage bucket marketplace-product-images: public product image reads; partner writes are constrained to their own approved store folder.
 - Every exposed table uses RLS and least-privilege grants. User-editable user_metadata is never used for authorization.
 - SECURITY DEFINER role-check helpers live in a non-exposed `private` schema; public role RPCs use SECURITY INVOKER with narrow grants, RLS policies and audit triggers.
-- Store status transitions are handled by a private admin-checked RPC; partners have no direct privilege to update `stores.status`.
+- Store status transitions use a narrow public SECURITY INVOKER RPC backed by a private admin-checked function; partners have no direct privilege to update `stores.status`.
 - The first super_admin must be granted only through a direct owner-controlled SQL operation after signup has been verified. The app deliberately has no public first-admin bootstrap endpoint.
 
 ## First administrator setup
@@ -64,11 +64,12 @@ For local database development, install Docker Desktop, then run `npx supabase s
 - Supabase Auth email/password sign-up and sign-in.
 - Foundation, geography and marketplace catalogue schema with RLS, audit and Storage policies.
 - Partner workspace: partner-role application, localized store registration/editing, product creation/editing, inventory, currency, category and publish status management.
+- Product image manager: partners can upload, preview and remove up to 10 JPG/PNG/WebP/AVIF images per product (5 MB each); images are served in the public catalogue through the dedicated Storage bucket and existing ownership RLS.
 - Admin dashboard at `/[locale]/admin`: approve/suspend partner and driver roles, approve/suspend stores, moderate product publication, and inspect recent audit records. Store status changes use a private admin-checked RPC and are audit logged.
-- Remaining: product image upload UI, cart/checkout, orders, delivery workflow, notifications, payment provider integration, operational analytics and production acceptance.
+- Remaining: cart/checkout, orders, delivery workflow, notifications, payment provider integration, operational analytics and production acceptance.
 
 ## Verification
-- npm test: 13 passed.
+- npm test: 17 passed.
 - npm run typecheck: passed.
 - npm run lint: passed.
 - npm run build: passed.

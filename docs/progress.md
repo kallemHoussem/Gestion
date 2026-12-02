@@ -11,6 +11,8 @@
 - [x] Foundation roles/profiles/audit migration.
 - [x] Geography/currency migration, including TND 3-decimal support.
 - [x] Marketplace stores/categories/products schema, RLS policies, audit triggers and product-image Storage policies.
+- [x] Arabic, French and English demo catalogue content localized.
+- [x] GitHub Actions CI workflow added for main and pull requests.
 - [x] Unit tests, typecheck, ESLint, production build, HTTP smoke checks and npm audit completed successfully.
 
 ## Verification

@@ -42,6 +42,9 @@ Dedicated multi-country marketplace platform for Jibli Delivery. This repository
 - Foundation, geography and marketplace catalogue migrations plus RLS test suites.
 - Remaining: dedicated Supabase project, verified DB tests, partner/admin dashboards, cart/checkout, orders, delivery workflow and payment provider integration.
 
+## Continuous integration
+GitHub Actions runs tests, TypeScript, ESLint and the production build for pushes and pull requests to main.
+
 ## Git
 - main: Marketplace integration branch.
 - Repository: https://github.com/kallemHoussem/Gestion

@@ -40,7 +40,7 @@
 
 ## Remaining
 - [x] Consolidate the 10 multiple-permissive RLS policy overlaps; advisor now reports zero.
-- [ ] Add a currency_code index if query patterns justify it.
+- [x] Add the products.currency_code foreign-key index to remove the unindexed-FK advisor finding.
 - [ ] Partner onboarding/approval and store/product management dashboard.
 - [ ] Cart, checkout, orders, status tracking and notifications.
 - [ ] Payment provider integration and reconciliation.

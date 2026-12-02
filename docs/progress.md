@@ -25,15 +25,17 @@
 - [x] GitHub Actions CI workflow added for main and pull requests.
 - [x] Unit tests, typecheck, ESLint, production build, HTTP smoke checks and npm audit completed successfully.
 - [x] Security hardening migration and pgTAP regression tests added locally and verified against the hosted dev database.
+- [x] Partner workspace at /[locale]/partner: apply for partner role, localized store registration and editing, product creation/editing, inventory, category/currency selection and publish status.
+- [x] Partner-management RLS pgTAP suite passes 13/13: own-store/product writes succeed, cross-partner reads/updates/inserts are denied, admin product moderation remains available.
 
 ## Verification
-- npm test: 4 passed.
+- npm test: 9 passed.
 - npm run typecheck: passed.
 - npm run lint: passed.
 - npm run build: passed.
 - HTTP smoke: /, /ar, /fr, /en, /ar/login and /fr/login all returned 200.
 - Supabase REST checks for categories and published products returned HTTP 200.
-- Supabase pgTAP catalogue/RLS suite: 10 passed.
+- Supabase pgTAP suites: catalogue/RLS 10/10; security hardening 17/17; policy overlaps 4/4; partner-management isolation 13/13.
 - npm audit --audit-level=high: 0 vulnerabilities (last completed audit).
 - Supabase security advisor: 0 findings (check complete).
 - Supabase performance advisor: zero policy-overlap findings and zero unindexed foreign keys; nine unused-index notices are informational on a fresh low-traffic database.
@@ -41,7 +43,7 @@
 ## Remaining
 - [x] Consolidate the 10 multiple-permissive RLS policy overlaps; advisor now reports zero.
 - [x] Add the products.currency_code foreign-key index to remove the unindexed-FK advisor finding.
-- [ ] Partner onboarding/approval and store/product management dashboard.
+- [x] Partner onboarding flow and store/product management workspace (admin approval dashboard remains).
 - [ ] Cart, checkout, orders, status tracking and notifications.
 - [ ] Payment provider integration and reconciliation.
 - [ ] Admin dashboard, moderation and operational reports.

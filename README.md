@@ -24,7 +24,7 @@ For local database development, install Docker Desktop, then run `npx supabase s
 - Project ref: `wcnkndoqgszngdhavuxf`.
 - Five migrations (foundation, geography, catalogue, security hardening and RLS policy optimization) have been applied and verified.
 - Seed data includes Tunisian dinar (TND), Tunisia and five marketplace categories.
-- Hosted pgTAP suites: catalogue/RLS 10/10, security hardening 17/17 and RLS overlap regression 4/4 passed.
+- Hosted pgTAP suites: catalogue/RLS 10/10, security hardening 17/17, RLS overlap regression 4/4 and partner-management isolation 13/13 passed.
 - The local `.env.local` uses only the project's public publishable key; no service-role or secret key is stored in the frontend environment.
 
 ## Supabase design
@@ -40,7 +40,7 @@ For local database development, install Docker Desktop, then run `npx supabase s
 ## Important safety rules
 - Never point this repository at the Delivery production Supabase project (`ievujuluvcxejsuweflg`).
 - Never expose a service-role/secret key in browser code or a NEXT_PUBLIC_* variable.
-- Do not deploy to production until performance-policy findings are reviewed and Preview end-to-end checks are complete.
+- Do not deploy to production until Preview end-to-end checks and critical user journeys are complete.
 - The landing-page sample catalogue is clearly marked as demo content until real products exist in the Marketplace database.
 
 ## Current implementation
@@ -48,16 +48,17 @@ For local database development, install Docker Desktop, then run `npx supabase s
 - Supabase-backed catalogue reads with demo fallback only when Supabase is not configured.
 - Supabase Auth email/password sign-up and sign-in.
 - Foundation, geography and marketplace catalogue schema with RLS, audit and Storage policies.
-- Remaining: partner/admin dashboards, cart/checkout, orders, delivery workflow, notifications and payment provider integration.
+- Partner workspace: partner-role application, localized store registration/editing, product creation/editing, inventory, currency, category and publish status management.
+- Remaining: admin approval dashboard, product image upload UI, cart/checkout, orders, delivery workflow, notifications and payment provider integration.
 
 ## Verification
-- npm test: 4 passed.
+- npm test: 9 passed.
 - npm run typecheck: passed.
 - npm run lint: passed.
 - npm run build: passed.
 - HTTP smoke: /, /ar, /fr, /en, /ar/login and /fr/login returned 200.
 - Supabase REST checks for categories and the published catalogue returned HTTP 200.
-- Supabase pgTAP catalogue/RLS tests: 10/10 passed; security hardening tests: 17/17 passed.
+- Supabase pgTAP catalogue/RLS tests: 10/10; security hardening: 17/17; RLS overlap: 4/4; partner-management isolation: 13/13.
 - Supabase security advisor: 0 findings (check complete).
 - Supabase performance advisor: no multiple-permissive-policy findings or unindexed foreign keys remain; nine unused-index notices are informational on this fresh dev database.
 

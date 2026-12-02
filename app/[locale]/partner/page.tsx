@@ -1,47 +1,7 @@
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { isLocale } from "@/lib/marketplace";
-import { PartnerDashboard } from "./partner-dashboard";
-
-export default async function PartnerPage({ params }: { params: Promise<{ locale:string }> }) {
-  const { locale: rawLocale } = await params;
-  if (!isLocale(rawLocale)) redirect("/ar");
-  const locale = rawLocale;
-  const supabase = await createClient();
-  if (!supabase) redirect("/"+locale+"/login?next="+encodeURIComponent("/"+locale+"/partner"));
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/"+locale+"/login?next="+encodeURIComponent("/"+locale+"/partner"));
-
-  const { data: role } = await supabase.from("user_roles").select("status")
-    .eq("user_id",user.id).eq("role_code","partner").maybeSingle();
-  const roleStatus = role?.status ?? null;
-
-  let store: {id:string;slug:string;status:string;name_i18n:Record<string,string>;description_i18n:Record<string,string>} | null = null;
-  let categories: {id:string;slug:string;name_i18n:Record<string,string>}[] = [];
-  let currencies: {code:string;symbol:string}[] = [];
-  let products: {
-    id:string;slug:string;name_i18n:Record<string,string>;description_i18n:Record<string,string>;
-    price:number;currency_code:string;inventory_qty:number;status:string;category_id:string|null;image_paths:string[];
-  }[] = [];
-
-  if (roleStatus === "active") {
-    const { data: storeData } = await supabase.from("stores")
-      .select("id,slug,status,name_i18n,description_i18n").eq("owner_id",user.id)
-      .order("created_at",{ascending:false}).limit(1).maybeSingle();
-    store = storeData;
-    if (store?.status === "active") {
-      const [categoryResult,currencyResult,productResult] = await Promise.all([
-        supabase.from("categories").select("id,slug,name_i18n").eq("is_active",true).order("sort_order"),
-        supabase.from("currencies").select("code,symbol").eq("is_active",true).order("code"),
-        supabase.from("products").select("id,slug,name_i18n,description_i18n,price,currency_code,inventory_qty,status,category_id,image_paths")
-          .eq("store_id",store.id).order("created_at",{ascending:false}).limit(50)
-      ]);
-      categories = categoryResult.data ?? [];
-      currencies = currencyResult.data ?? [];
-      products = (productResult.data ?? []).map(item=>({...item,price:Number(item.price)}));
-    }
-  }
-
-  return <PartnerDashboard locale={locale} roleStatus={roleStatus} store={store}
-    categories={categories} currencies={currencies} products={products}/>;
-}
+import {redirect} from "next/navigation";import {createClient} from "@/lib/supabase/server";import {isLocale} from "@/lib/marketplace";import {PartnerDashboard} from "./partner-dashboard";
+type I18n=Record<string,string>;
+type StoreData={id:string;slug:string;status:string;name_i18n:I18n;description_i18n:I18n;delivery_fee:number};
+type Category={id:string;slug:string;name_i18n:I18n};type Currency={code:string;symbol:string};
+type Product={id:string;slug:string;name_i18n:I18n;description_i18n:I18n;price:number;currency_code:string;inventory_qty:number;status:string;category_id:string|null;image_paths:string[]};
+type PartnerOrder={id:string;order_number:string;status:string;total:number;currency_code:string;created_at:string;delivery_address:Record<string,string>;customer_note:string;assigned_driver_id:string|null;order_items:{id:string;product_name_i18n:I18n;quantity:number;line_total:number}[]};
+export default async function PartnerPage({params}:{params:Promise<{locale:string}>}){const {locale:raw}=await params;if(!isLocale(raw))redirect("/ar");const locale=raw,s=await createClient();if(!s)redirect("/"+locale+"/login");const {data:{user}}=await s.auth.getUser();if(!user)redirect("/"+locale+"/login?next="+encodeURIComponent("/"+locale+"/partner"));const {data:role}=await s.from("user_roles").select("status").eq("user_id",user.id).eq("role_code","partner").maybeSingle();const roleStatus=role?.status??null;let store:StoreData|null=null,categories:Category[]=[],currencies:Currency[]=[],products:Product[]=[],orders:PartnerOrder[]=[];if(roleStatus==="active"){const {data}=await s.from("stores").select("id,slug,status,name_i18n,description_i18n,delivery_fee").eq("owner_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();store=data as unknown as StoreData|null;if(store){const [o,c,u,p]=await Promise.all([s.from("orders").select("id,order_number,status,total,currency_code,created_at,delivery_address,customer_note,assigned_driver_id,order_items(id,product_name_i18n,quantity,line_total)").eq("store_id",store.id).order("created_at",{ascending:false}).limit(50),s.from("categories").select("id,slug,name_i18n").eq("is_active",true).order("sort_order"),s.from("currencies").select("code,symbol").eq("is_active",true).order("code"),store.status==="active"?s.from("products").select("id,slug,name_i18n,description_i18n,price,currency_code,inventory_qty,status,category_id,image_paths").eq("store_id",store.id).order("created_at",{ascending:false}).limit(50):Promise.resolve({data:[]})]);orders=((o.data??[]) as unknown as PartnerOrder[]).map(x=>({...x,total:Number(x.total),order_items:x.order_items.map(i=>({...i,line_total:Number(i.line_total)}))}));categories=(c.data??[]) as unknown as Category[];currencies=(u.data??[]) as unknown as Currency[];products=((p.data??[]) as unknown as Product[]).map(x=>({...x,price:Number(x.price)}));}}return <PartnerDashboard locale={locale} roleStatus={roleStatus} store={store} categories={categories} currencies={currencies} products={products} orders={orders}/>;}

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ShieldCheck, Users, Store as StoreIcon, Package, Activity, Check, Pause, RotateCcw } from "lucide-react";
 import { formatMoney, type Locale } from "@/lib/marketplace";
 import { shortUserId } from "@/lib/admin";
-import { setRoleStatusAction, setStoreStatusAction, setProductStatusAction, type AdminActionState } from "./actions";
+import { setRoleStatusAction, setStoreStatusAction, setProductStatusAction, assignDriverAction, type AdminActionState } from "./actions";
 
 type I18n = { ar?:string; fr?:string; en?:string };
 type Role = { user_id:string; role_code:string; status:string; created_at:string };
@@ -13,11 +13,12 @@ type Store = { id:string; owner_id:string; slug:string; name_i18n:I18n; status:s
 type Product = { id:string; store_id:string; slug:string; name_i18n:I18n; price:number; currency_code:string; inventory_qty:number; status:string; created_at:string };
 type Profile = { full_name:string|null; phone:string|null; locale:string };
 type Log = { id:string; actor_id:string|null; action:string; entity_type:string; entity_id:string|null; created_at:string };
+type FulfillmentOrder={id:string;order_number:string;status:string;total:number;currency_code:string;created_at:string;assigned_driver_id:string|null;stores:{name_i18n:I18n}|null};
 
 const copy = {
- ar:{title:"لوحة الإدارة",sub:"مراقبة الشركاء والمتاجر والمنتجات",back:"الرجوع للسوق",roles:"طلبات وصلاحيات الشركاء والسائقين",stores:"إدارة المتاجر",products:"مراجعة المنتجات",activity:"آخر الأنشطة",pending:"قيد المراجعة",active:"مفعّل",suspended:"موقوف",draft:"مسودة",published:"منشور",archived:"مؤرشف",partner:"شريك",driver:"سائق",approve:"موافقة",suspend:"إيقاف",restore:"إعادة تفعيل",keep:"إبقاء قيد المراجعة",publish:"نشر",archive:"أرشفة",makeDraft:"إرجاع لمسودة",owner:"صاحب الحساب",empty:"ما فما حتى عنصر في القائمة.",saved:"تم التحديث",error:"تعذّر تنفيذ العملية",items:"عنصر",store:"متجر",unknown:"مستخدم"},
- fr:{title:"Administration",sub:"Gérez les partenaires, boutiques et produits",back:"Retour au marché",roles:"Demandes et accès partenaires / livreurs",stores:"Gestion des boutiques",products:"Modération des produits",activity:"Activité récente",pending:"En attente",active:"Actif",suspended:"Suspendu",draft:"Brouillon",published:"Publié",archived:"Archivé",partner:"Partenaire",driver:"Livreur",approve:"Approuver",suspend:"Suspendre",restore:"Réactiver",keep:"Laisser en attente",publish:"Publier",archive:"Archiver",makeDraft:"Remettre en brouillon",owner:"Propriétaire",empty:"Aucun élément.",saved:"Mise à jour effectuée",error:"Action impossible",items:"éléments",store:"Boutique",unknown:"Utilisateur"},
- en:{title:"Admin dashboard",sub:"Review partners, stores and marketplace products",back:"Back to marketplace",roles:"Partner & driver access",stores:"Store management",products:"Product moderation",activity:"Recent activity",pending:"Pending",active:"Active",suspended:"Suspended",draft:"Draft",published:"Published",archived:"Archived",partner:"Partner",driver:"Driver",approve:"Approve",suspend:"Suspend",restore:"Reactivate",keep:"Keep pending",publish:"Publish",archive:"Archive",makeDraft:"Move to draft",owner:"Account owner",empty:"Nothing to review here yet.",saved:"Status updated",error:"The action could not be completed",items:"items",store:"Store",unknown:"User"}
+ ar:{title:"لوحة الإدارة",sub:"مراقبة الشركاء والمتاجر والمنتجات",back:"الرجوع للسوق",roles:"طلبات وصلاحيات الشركاء والسائقين",stores:"إدارة المتاجر",products:"مراجعة المنتجات",activity:"آخر الأنشطة",pending:"قيد المراجعة",active:"مفعّل",suspended:"موقوف",draft:"مسودة",published:"منشور",archived:"مؤرشف",partner:"شريك",driver:"سائق",approve:"موافقة",suspend:"إيقاف",restore:"إعادة تفعيل",keep:"إبقاء قيد المراجعة",publish:"نشر",archive:"أرشفة",makeDraft:"إرجاع لمسودة",owner:"صاحب الحساب",empty:"ما فما حتى عنصر في القائمة.",saved:"تم التحديث",error:"تعذّر تنفيذ العملية",items:"عنصر",store:"متجر",unknown:"مستخدم",fulfillment:"تعيين السائقين",assign:"تعيين سائق",unassigned:"بدون سائق",selectDriver:"اختر السائق",ready_for_pickup:"جاهز للاستلام",out_for_delivery:"في الطريق"},
+ fr:{title:"Administration",sub:"Gérez les partenaires, boutiques et produits",back:"Retour au marché",roles:"Demandes et accès partenaires / livreurs",stores:"Gestion des boutiques",products:"Modération des produits",activity:"Activité récente",pending:"En attente",active:"Actif",suspended:"Suspendu",draft:"Brouillon",published:"Publié",archived:"Archivé",partner:"Partenaire",driver:"Livreur",approve:"Approuver",suspend:"Suspendre",restore:"Réactiver",keep:"Laisser en attente",publish:"Publier",archive:"Archiver",makeDraft:"Remettre en brouillon",owner:"Propriétaire",empty:"Aucun élément.",saved:"Mise à jour effectuée",error:"Action impossible",items:"éléments",store:"Boutique",unknown:"Utilisateur",fulfillment:"Affectation des livreurs",assign:"Affecter un livreur",unassigned:"Sans livreur",selectDriver:"Choisir un livreur",ready_for_pickup:"Prête à retirer",out_for_delivery:"En livraison"},
+ en:{title:"Admin dashboard",sub:"Review partners, stores and marketplace products",back:"Back to marketplace",roles:"Partner & driver access",stores:"Store management",products:"Product moderation",activity:"Recent activity",pending:"Pending",active:"Active",suspended:"Suspended",draft:"Draft",published:"Published",archived:"Archived",partner:"Partner",driver:"Driver",approve:"Approve",suspend:"Suspend",restore:"Reactivate",keep:"Keep pending",publish:"Publish",archive:"Archive",makeDraft:"Move to draft",owner:"Account owner",empty:"Nothing to review here yet.",saved:"Status updated",error:"The action could not be completed",items:"items",store:"Store",unknown:"User",fulfillment:"Driver assignments",assign:"Assign driver",unassigned:"Unassigned",selectDriver:"Select driver",ready_for_pickup:"Ready for pickup",out_for_delivery:"Out for delivery"}
 } as const;
 
 function Feedback({state}:{state:AdminActionState}) {
@@ -54,6 +55,14 @@ function ProductModeration({locale,row,t}:{locale:Locale;row:Product;t:typeof co
   <Feedback state={state}/>
  </form>;
 }
+function AssignDriver({locale,row,drivers,t}:{locale:Locale;row:FulfillmentOrder;drivers:Role[];t:typeof copy[Locale]}) {
+ const [state,action,pending]=useActionState(assignDriverAction,{});
+ return <form action={action} className="admin-actions admin-assign-form">
+  <input type="hidden" name="locale" value={locale}/><input type="hidden" name="orderId" value={row.id}/>
+  <select name="driverId" required defaultValue={row.assigned_driver_id||""} aria-label={t.selectDriver}><option value="" disabled>{t.selectDriver}</option>{drivers.map(driver=><option key={driver.user_id} value={driver.user_id}>{shortUserId(driver.user_id)}</option>)}</select>
+  <button className="button button-dark button-small" disabled={pending}>{pending?"…":t.assign}</button><Feedback state={state}/>
+ </form>;
+}
 function Status({value,t}:{value:string;t:typeof copy[Locale]}) {
  const label=(t as Record<string,string>)[value]||value;
  return <span className={"partner-status-pill status-"+value}>{label}</span>;
@@ -62,7 +71,7 @@ function dateLabel(value:string,locale:Locale) {
  return new Intl.DateTimeFormat(locale==="ar"?"ar-TN":locale==="fr"?"fr-FR":"en-GB",{dateStyle:"medium"}).format(new Date(value));
 }
 
-export function AdminDashboard({locale,roles,stores,products,profiles,storeNames,logs}:{locale:Locale;roles:Role[];stores:Store[];products:Product[];profiles:Record<string,Profile>;storeNames:Record<string,I18n>;logs:Log[]}) {
+export function AdminDashboard({locale,roles,stores,products,profiles,storeNames,logs,orders,drivers}:{locale:Locale;roles:Role[];stores:Store[];products:Product[];profiles:Record<string,Profile>;storeNames:Record<string,I18n>;logs:Log[];orders:FulfillmentOrder[];drivers:Role[]}) {
  const t=copy[locale], pendingRoles=roles.filter(x=>x.status==="pending").length, pendingStores=stores.filter(x=>x.status==="pending").length, draftProducts=products.filter(x=>x.status==="draft").length;
  const name=(id:string)=>profiles[id]?.full_name||t.unknown+" · "+shortUserId(id);
  const localized=(value:I18n)=>value?.[locale]||value?.en||value?.fr||value?.ar||"—";
@@ -88,8 +97,15 @@ export function AdminDashboard({locale,roles,stores,products,profiles,storeNames
    {products.length===0?<p className="admin-empty">{t.empty}</p>:<div className="admin-list">{products.map(row=><article className="admin-row admin-product-row" key={row.id}><div className="admin-row-main"><strong>{localized(row.name_i18n)}</strong><span>{localized(storeNames[row.store_id]||{})} · {formatMoney(row.price,row.currency_code,locale)} · {row.inventory_qty}</span><small>{row.slug} · {dateLabel(row.created_at,locale)}</small></div><Status value={row.status} t={t}/><ProductModeration locale={locale} row={row} t={t}/></article>)}</div>}
   </section>
   <section className="admin-panel">
-   <div className="admin-section-heading"><div><span className="section-kicker">04 · AUDIT TRAIL</span><h2>{t.activity}</h2></div><span className="admin-count">{logs.length}</span></div>
+   <div className="admin-section-heading"><div><span className="section-kicker">AUDIT TRAIL</span><h2>{t.activity}</h2></div><span className="admin-count">{logs.length}</span></div>
    {logs.length===0?<p className="admin-empty">{t.empty}</p>:<div className="admin-list">{logs.map(row=><article className="admin-row" key={row.id}><div className="admin-row-main"><strong>{row.action} · {row.entity_type}</strong><span>{row.entity_id||"—"} · {row.actor_id?shortUserId(row.actor_id):"system"}</span></div><small>{dateLabel(row.created_at,locale)}</small></article>)}</div>}
+  </section>
+  <section className="admin-panel">
+   <div className="admin-section-heading"><div><span className="section-kicker">FULFILLMENT</span><h2>{t.fulfillment}</h2></div><span className="admin-count">{orders.length}</span></div>
+   {orders.length===0?<p className="admin-empty">{t.empty}</p>:<div className="admin-list">{orders.map(row=><article className="admin-row" key={row.id}>
+    <div className="admin-row-main"><strong>{row.order_number} · {row.stores?.name_i18n?.[locale]||row.stores?.name_i18n?.en||t.store}</strong><span>{(t as Record<string,string>)[row.status]||row.status} · {formatMoney(row.total,row.currency_code,locale)}</span><small>{row.assigned_driver_id?shortUserId(row.assigned_driver_id):t.unassigned}</small></div>
+    <Status value={row.status} t={t}/>{drivers.length>0&&<AssignDriver locale={locale} row={row} drivers={drivers} t={t}/>}
+   </article>)}</div>}
   </section>
   <footer className="partner-footer">© 2026 Jibli Marketplace · {t.title}</footer>
  </main>;

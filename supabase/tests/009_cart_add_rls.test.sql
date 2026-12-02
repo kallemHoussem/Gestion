@@ -1,0 +1,14 @@
+begin;
+select plan(7);
+insert into auth.users(id,email) values ('e1000000-0000-4000-8000-000000000001','cart-add@test.invalid');
+insert into public.stores(id,owner_id,slug,name_i18n,status,delivery_fee) values ('e2000000-0000-4000-8000-000000000001','e1000000-0000-4000-8000-000000000001','cart-add-store','{"ar":"Cart","fr":"Cart","en":"Cart"}','active',0);
+insert into public.products(id,store_id,category_id,slug,name_i18n,price,currency_code,inventory_qty,status) values ('e3000000-0000-4000-8000-000000000001','e2000000-0000-4000-8000-000000000001',(select id from public.categories where slug='food'),'cart-add-product','{"ar":"Product","fr":"Product","en":"Product"}',2,'TND',5,'published');
+select ok(has_function_privilege('authenticated','public.add_cart_item(uuid,integer)','EXECUTE'),'authenticated can call add-to-cart');
+select ok(not has_function_privilege('anon','public.add_cart_item(uuid,integer)','EXECUTE'),'anonymous cannot call add-to-cart');
+select set_config('request.jwt.claims','{"sub":"e1000000-0000-4000-8000-000000000001","role":"authenticated"}',true);set local role authenticated;
+select is(public.add_cart_item('e3000000-0000-4000-8000-000000000001',2),2,'first add creates quantity');
+select is(public.add_cart_item('e3000000-0000-4000-8000-000000000001',3),5,'second add increments quantity');
+select throws_ok($$select public.add_cart_item('e3000000-0000-4000-8000-000000000001',1)$$,'23514',null,'add rejects quantity above inventory');
+select throws_ok($$select public.add_cart_item('e3000000-0000-4000-8000-000000000001',0)$$,'22023',null,'add rejects zero quantity');
+select is((select count(*)::int from public.cart_items where user_id='e1000000-0000-4000-8000-000000000001' and quantity=5),1,'cart keeps one accumulated row');
+select * from finish();rollback;

@@ -10,7 +10,8 @@ export const storeInputSchema = z.object({
   descriptionAr: localizedDescription,
   descriptionFr: localizedDescription,
   descriptionEn: localizedDescription,
-  cityId: z.union([z.string().uuid(), z.literal("")]).optional()
+  cityId: z.union([z.string().uuid(), z.literal("")]).optional(),
+  deliveryFee: z.string().trim().regex(/^\d+(?:\.\d{1,3})?$/).optional().default("0").transform(Number).refine((value)=>Number.isFinite(value)&&value>=0)
 });
 
 export const productInputSchema = z.object({

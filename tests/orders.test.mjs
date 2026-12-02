@@ -1,0 +1,8 @@
+import test from "node:test";import assert from "node:assert/strict";import {canPartnerTransitionOrder,canDriverTransitionOrder,partnerOrderStatusSchema} from "../src/lib/orders.ts";
+test("partner can accept and cancel pending orders",()=>{assert.equal(canPartnerTransitionOrder("pending","confirmed"),true);assert.equal(canPartnerTransitionOrder("pending","cancelled"),true);});
+test("partner advances preparation in order",()=>{assert.equal(canPartnerTransitionOrder("confirmed","preparing"),true);assert.equal(canPartnerTransitionOrder("preparing","ready_for_pickup"),true);});
+test("partner cannot skip delivery stages",()=>{assert.equal(canPartnerTransitionOrder("pending","delivered"),false);assert.equal(canPartnerTransitionOrder("ready_for_pickup","out_for_delivery"),false);});
+test("terminal orders cannot be reopened",()=>{assert.equal(canPartnerTransitionOrder("cancelled","confirmed"),false);assert.equal(canPartnerTransitionOrder("delivered","cancelled"),false);});
+test("only known order statuses are accepted",()=>{for(const s of ["pending","confirmed","preparing","ready_for_pickup","out_for_delivery","delivered","cancelled"])assert.equal(partnerOrderStatusSchema.safeParse(s).success,true);assert.equal(partnerOrderStatusSchema.safeParse("paid").success,false);});
+
+test("driver can only start and finish assigned delivery",()=>{assert.equal(canDriverTransitionOrder("ready_for_pickup","out_for_delivery"),true);assert.equal(canDriverTransitionOrder("out_for_delivery","delivered"),true);assert.equal(canDriverTransitionOrder("ready_for_pickup","cancelled"),false);assert.equal(canDriverTransitionOrder("pending","confirmed"),false);});

@@ -65,3 +65,10 @@ test("accepts a valid TND product with whole-number inventory", () => {
   });
   assert.equal(result.success, true);
 });
+
+test("store delivery fee is nonnegative and limited to three decimals", () => {
+  const base = { nameAr:"متجر", nameFr:"Boutique", nameEn:"Store", descriptionAr:"", descriptionFr:"", descriptionEn:"", cityId:"" };
+  assert.equal(storeInputSchema.safeParse({ ...base, deliveryFee:"5.500" }).data?.deliveryFee, 5.5);
+  assert.equal(storeInputSchema.safeParse({ ...base, deliveryFee:"-1" }).success, false);
+  assert.equal(storeInputSchema.safeParse({ ...base, deliveryFee:"1.2345" }).success, false);
+});

@@ -80,3 +80,5 @@ export async function setProductStatusAction(_previous: AdminActionState, formDa
   refresh(locale);
   return { success: messages[locale].saved };
 }
+
+export async function assignDriverAction(_previous:AdminActionState,formData:FormData):Promise<AdminActionState>{const locale=localeFrom(formData);if(!locale)return {error:"Invalid locale."};const context=await getAdminContext(locale);if("error" in context)return context;const orderId=value(formData,"orderId"),driverId=value(formData,"driverId");if(!/^[0-9a-f-]{36}$/i.test(orderId)||!/^[0-9a-f-]{36}$/i.test(driverId))return {error:messages[locale].invalid};const {error}=await context.supabase.rpc("admin_assign_driver",{p_order_id:orderId,p_driver_id:driverId});if(error)return {error:messages[locale].failed};refresh(locale);return {success:messages[locale].saved};}

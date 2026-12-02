@@ -54,13 +54,14 @@ export async function createStoreAction(_previous: PartnerActionState, formData:
   const parsed = storeInputSchema.safeParse({
     nameAr:value(formData,"nameAr"), nameFr:value(formData,"nameFr"), nameEn:value(formData,"nameEn"),
     descriptionAr:value(formData,"descriptionAr"), descriptionFr:value(formData,"descriptionFr"),
-    descriptionEn:value(formData,"descriptionEn"), cityId:value(formData,"cityId")
+    descriptionEn:value(formData,"descriptionEn"), cityId:value(formData,"cityId"), deliveryFee:value(formData,"deliveryFee")||"0"
   });
   if (!parsed.success) return { error: messages[locale].invalid };
   const { error } = await supabase.from("stores").insert({
     owner_id:user.id, city_id:parsed.data.cityId || null, slug:createSlug(parsed.data.nameEn,80),
     name_i18n:localizedFields(parsed.data.nameAr,parsed.data.nameFr,parsed.data.nameEn),
-    description_i18n:localizedFields(parsed.data.descriptionAr,parsed.data.descriptionFr,parsed.data.descriptionEn)
+    description_i18n:localizedFields(parsed.data.descriptionAr,parsed.data.descriptionFr,parsed.data.descriptionEn),
+    delivery_fee:parsed.data.deliveryFee
   });
   if (error) return { error: messages[locale].failed };
   revalidatePath(`/${locale}/partner`);
@@ -78,12 +79,13 @@ export async function updateStoreAction(_previous: PartnerActionState, formData:
   const parsed = storeInputSchema.safeParse({
     nameAr:value(formData,"nameAr"), nameFr:value(formData,"nameFr"), nameEn:value(formData,"nameEn"),
     descriptionAr:value(formData,"descriptionAr"), descriptionFr:value(formData,"descriptionFr"),
-    descriptionEn:value(formData,"descriptionEn"), cityId:""
+    descriptionEn:value(formData,"descriptionEn"), cityId:"", deliveryFee:value(formData,"deliveryFee")||"0"
   });
   if (!parsed.success) return { error: messages[locale].invalid };
   const { data, error } = await supabase.from("stores").update({
     name_i18n:localizedFields(parsed.data.nameAr,parsed.data.nameFr,parsed.data.nameEn),
-    description_i18n:localizedFields(parsed.data.descriptionAr,parsed.data.descriptionFr,parsed.data.descriptionEn)
+    description_i18n:localizedFields(parsed.data.descriptionAr,parsed.data.descriptionFr,parsed.data.descriptionEn),
+    delivery_fee:parsed.data.deliveryFee
   }).eq("id",storeId).eq("owner_id",user.id).select("id").maybeSingle();
   if (error || !data) return { error: messages[locale].failed };
   revalidatePath(`/${locale}/partner`);
@@ -134,4 +136,15 @@ export async function saveProductAction(_previous: PartnerActionState, formData:
   revalidatePath(`/${locale}/partner`);
   revalidatePath(`/${locale}`);
   return { success:messages[locale].productSaved };
+}
+
+export async function updatePartnerOrderStatusAction(_previous:PartnerActionState,formData:FormData):Promise<PartnerActionState>{
+ const locale=getLocale(formData);if(!locale)return {error:"Invalid locale."};
+ const context=await getPartnerContext(locale);if("error" in context)return context;
+ const orderId=value(formData,"orderId"),status=value(formData,"status");
+ if(!/^[0-9a-f-]{36}$/i.test(orderId)||!["confirmed","preparing","ready_for_pickup","cancelled"].includes(status))return {error:messages[locale].invalid};
+ const {error}=await context.supabase.rpc("update_order_status",{p_order_id:orderId,p_status:status,p_note:value(formData,"note")});
+ if(error)return {error:messages[locale].failed};
+ revalidatePath("/"+locale+"/partner");revalidatePath("/"+locale+"/orders");
+ return {success:locale==="ar"?"تحدّثت حالة الطلب.":locale==="fr"?"Statut mis à jour.":"Order status updated."};
 }

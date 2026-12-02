@@ -16,7 +16,7 @@ set local role authenticated;
 select is((select count(*)::int from public.products),1,'customer sees only published products from active stores');
 select is((select count(*)::int from public.stores),1,'customer cannot see pending partner stores');
 select throws_ok($$insert into public.stores(owner_id,slug,name_i18n) values ('e0000000-0000-0000-0000-000000000005','bad-store','{"ar":"x","fr":"x","en":"x"}')$$,'42501',null,'customer cannot create a store without active partner role');
-select is((with changed as (update public.products set price=1 where id='b1000000-0000-0000-0000-000000000001' returning 1) select count(*)::int from changed),0,'customer cannot edit partner products');
+with changed as (update public.products set price=1 where id='b1000000-0000-0000-0000-000000000001' returning 1) select is((select count(*)::int from changed),0,'customer cannot edit partner products');
 reset role;
 select set_config('request.jwt.claims','{"role":"anon"}',true);
 set local role anon;

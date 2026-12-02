@@ -12,12 +12,14 @@
 - [x] Geography/currency migration, including TND 3-decimal support.
 - [x] Marketplace stores/categories/products schema, RLS policies, audit triggers and product-image Storage policies.
 - [x] Dedicated Supabase dev project created: jibli-marketplace-dev (Frankfurt, eu-central-1), separate from Delivery production.
-- [x] Four migrations applied to the dedicated Marketplace dev database, including role-helper/RPC security hardening.
+- [x] Five migrations applied to the dedicated Marketplace dev database, including role-helper/RPC security hardening and consolidated RLS policies.
 - [x] Verified 10 public tables with RLS enabled and seed rows for 5 categories, TND and Tunisia.
 - [x] Supabase REST reads for categories and the catalogue return HTTP 200.
 - [x] Catalogue/RLS pgTAP suite passes 10/10 after correcting the customer-update assertion to test the zero-row RLS outcome.
 - [x] Security-hardening pgTAP suite passes 17/17: internal SECURITY DEFINER helpers moved to non-exposed `private` schema; public role RPCs converted to SECURITY INVOKER; narrow RLS write policies and audit trigger added.
 - [x] Supabase security advisor reports zero findings after hardening.
+- [x] RLS overlap pgTAP suite passes 4/4; consolidated six catalogue tables to one authenticated policy per action and added the products currency FK index.
+- [x] Supabase performance advisor no longer reports multiple permissive policies or unindexed foreign keys.
 - [x] Local .env.local configured with the Marketplace URL and public publishable key only.
 - [x] Arabic, French and English demo catalogue content localized.
 - [x] GitHub Actions CI workflow added for main and pull requests.
@@ -34,10 +36,10 @@
 - Supabase pgTAP catalogue/RLS suite: 10 passed.
 - npm audit --audit-level=high: 0 vulnerabilities (last completed audit).
 - Supabase security advisor: 0 findings (check complete).
-- Supabase performance advisor: 10 multiple-permissive-policy findings and one informational unindexed foreign key; unused-index notices are expected on a fresh low-traffic database.
+- Supabase performance advisor: zero policy-overlap findings and zero unindexed foreign keys; nine unused-index notices are informational on a fresh low-traffic database.
 
 ## Remaining
-- [ ] Review and optimize the 10 multiple-permissive RLS policy overlaps before production.
+- [x] Consolidate the 10 multiple-permissive RLS policy overlaps; advisor now reports zero.
 - [ ] Add a currency_code index if query patterns justify it.
 - [ ] Partner onboarding/approval and store/product management dashboard.
 - [ ] Cart, checkout, orders, status tracking and notifications.

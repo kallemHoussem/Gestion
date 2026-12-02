@@ -22,9 +22,9 @@ For local database development, install Docker Desktop, then run `npx supabase s
 ## Supabase project
 - Dedicated dev project: `jibli-marketplace-dev` (Frankfurt, `eu-central-1`).
 - Project ref: `wcnkndoqgszngdhavuxf`.
-- Four migrations (foundation, geography, catalogue and security hardening) have been applied and verified.
+- Five migrations (foundation, geography, catalogue, security hardening and RLS policy optimization) have been applied and verified.
 - Seed data includes Tunisian dinar (TND), Tunisia and five marketplace categories.
-- Hosted pgTAP suites: catalogue/RLS 10/10 and security hardening 17/17 passed.
+- Hosted pgTAP suites: catalogue/RLS 10/10, security hardening 17/17 and RLS overlap regression 4/4 passed.
 - The local `.env.local` uses only the project's public publishable key; no service-role or secret key is stored in the frontend environment.
 
 ## Supabase design
@@ -59,7 +59,7 @@ For local database development, install Docker Desktop, then run `npx supabase s
 - Supabase REST checks for categories and the published catalogue returned HTTP 200.
 - Supabase pgTAP catalogue/RLS tests: 10/10 passed; security hardening tests: 17/17 passed.
 - Supabase security advisor: 0 findings (check complete).
-- Supabase performance advisor: 10 multiple-permissive-policy findings and one informational unindexed FK; review/optimize before production.
+- Supabase performance advisor: no multiple-permissive-policy findings or unindexed foreign keys remain; nine unused-index notices are informational on this fresh dev database.
 
 ## Continuous integration
 GitHub Actions runs tests, TypeScript, ESLint and the production build for pushes and pull requests to main.

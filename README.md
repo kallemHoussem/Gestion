@@ -22,7 +22,7 @@ For local database development, install Docker Desktop, then run `npx supabase s
 ## Supabase project
 - Dedicated dev project: `jibli-marketplace-dev` (Frankfurt, `eu-central-1`).
 - Project ref: `wcnkndoqgszngdhavuxf`.
-- Seven migrations (foundation, geography, catalogue, security hardening, RLS policy optimization, admin store moderation and RPC exposure) have been applied and verified.
+- Eight migrations (foundation, geography, catalogue, security hardening, RLS policy optimization, admin store moderation, RPC exposure and product image path constraints) have been applied and verified.
 - Seed data includes Tunisian dinar (TND), Tunisia and five marketplace categories.
 - Hosted pgTAP suites: catalogue/RLS 10/10, security hardening 17/17, RLS overlap regression 4/4, partner-management isolation 13/13 and admin-moderation isolation (14 assertions) verified.
 - The local `.env.local` uses only the project's public publishable key; no service-role or secret key is stored in the frontend environment.
@@ -36,6 +36,7 @@ For local database development, install Docker Desktop, then run `npx supabase s
 - Every exposed table uses RLS and least-privilege grants. User-editable user_metadata is never used for authorization.
 - SECURITY DEFINER role-check helpers live in a non-exposed `private` schema; public role RPCs use SECURITY INVOKER with narrow grants, RLS policies and audit triggers.
 - Store status transitions use a narrow public SECURITY INVOKER RPC backed by a private admin-checked function; partners have no direct privilege to update `stores.status`.
+- Product image paths are database-checked to match the product and its owning store, with a maximum of 10 supported image files.
 - The first super_admin must be granted only through a direct owner-controlled SQL operation after signup has been verified. The app deliberately has no public first-admin bootstrap endpoint.
 
 ## First administrator setup

@@ -11,23 +11,31 @@
 - [x] Foundation roles/profiles/audit migration.
 - [x] Geography/currency migration, including TND 3-decimal support.
 - [x] Marketplace stores/categories/products schema, RLS policies, audit triggers and product-image Storage policies.
+- [x] Dedicated Supabase dev project created: jibli-marketplace-dev (Frankfurt, eu-central-1), separate from Delivery production.
+- [x] All three migrations applied to the dedicated Marketplace dev database.
+- [x] Verified 9 public tables with RLS enabled and seed rows for 5 categories, TND and Tunisia.
+- [x] Supabase REST reads for categories and the catalogue return HTTP 200.
+- [x] Catalogue/RLS pgTAP suite passes 10/10 after correcting the customer-update assertion to test the zero-row RLS outcome.
+- [x] Local .env.local configured with the Marketplace URL and public publishable key only.
 - [x] Arabic, French and English demo catalogue content localized.
 - [x] GitHub Actions CI workflow added for main and pull requests.
 - [x] Unit tests, typecheck, ESLint, production build, HTTP smoke checks and npm audit completed successfully.
+- [x] Latest RLS test correction pushed to GitHub (eb9ab22).
 
 ## Verification
 - npm test: 4 passed.
 - npm run typecheck: passed.
-- npm run lint: passed (one non-blocking config warning was subsequently corrected).
+- npm run lint: passed.
 - npm run build: passed.
-- HTTP smoke: /, /ar, /fr, /en, /ar/login all returned 200.
-- npm audit --audit-level=high: 0 vulnerabilities.
-- Supabase pgTAP tests are authored but not yet run: Docker Desktop is not installed on the development PC.
+- HTTP smoke: /, /ar, /fr, /en, /ar/login and /fr/login all returned 200.
+- Supabase REST checks for categories and published products returned HTTP 200.
+- Supabase pgTAP catalogue/RLS suite: 10 passed.
+- npm audit --audit-level=high: 0 vulnerabilities (last completed audit).
+- Supabase security/performance advisors: warnings remain for four exposed SECURITY DEFINER functions and multiple permissive RLS policies; review/harden before production. One unindexed foreign-key advisory is also present.
 
 ## Remaining
-- [ ] Create a dedicated Marketplace Supabase project (never use Delivery's production project).
-- [ ] Run supabase db reset and supabase test db locally with Docker.
-- [ ] Apply migrations to the dedicated Marketplace dev project and verify RLS.
+- [ ] Review and harden exposed SECURITY DEFINER helper/RPC functions and RLS policy overlaps before production.
+- [ ] Add a currency_code index if query patterns justify it.
 - [ ] Partner onboarding/approval and store/product management dashboard.
 - [ ] Cart, checkout, orders, status tracking and notifications.
 - [ ] Payment provider integration and reconciliation.
@@ -35,8 +43,7 @@
 - [ ] Preview deployment and full end-to-end acceptance tests.
 
 ## Safety gates
-- Docker Desktop is not installed.
-- Only connected Supabase project is the separate Delivery production project. Do not link or migrate Marketplace into it.
-- Supabase organization available: kallemhoussemdelivery's Org. Project creation requires selecting this organization and accepting any quoted nonzero cost.
-- No production deployment until the database and critical user journeys are verified.
+- Delivery production project remains separate and untouched.
+- Docker Desktop is not installed; hosted dev database was used for pgTAP verification.
+- No production deployment until security advisories and critical user journeys are verified.
 - No secrets are committed; .env.local is ignored and .env.example contains placeholders only.
